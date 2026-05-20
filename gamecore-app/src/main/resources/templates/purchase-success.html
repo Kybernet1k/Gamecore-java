@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Успіх! - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main style="text-align:center; margin-top: 20vh">
+        <h3>Дякуємо за купівлю в нашому магазині, ключ прийде вам на електронну пошту</h3>
+        <a href="/" style="text-decoration: none">На головну</a>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+<script th:src="@{/js/header.js}"></script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="uk"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <title>Увійти - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <style>
+        .auth-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 50vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background-color: var(--cards-bg-color);
+            color: var(--text-color);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            width: 80%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .auth-card h2 {
+            margin-bottom: 25px;
+            color: var(--text-color);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--button-color);
+            box-shadow: 0 0 8px rgba(108, 112, 160, 0.4);
+        }
+
+        .show-password-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: var(--text-color);
+            opacity: 0.8;
+            margin-bottom: 20px;
+            user-select: none;
+            justify-content: flex-start;
+        }
+
+        .show-password-toggle:hover {
+            opacity: 1;
+            color: var(--button-color);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .auth-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(128, 128, 128, 0.3);
+        }
+
+        .auth-footer p {
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 2px solid var(--button-color);
+            color: var(--button-color);
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--button-color);
+            color: white;
+        }
+
+        .captcha-container {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .error-message {
+            color: #ff4d4d;
+            background-color: rgba(255, 77, 77, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        .oauth-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn-oauth {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 50%;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn-oauth:hover { opacity: 0.85; }
+
+        .btn-google {
+            background-color: #fff;
+            color: #444;
+            border: 1px solid #ddd;
+        }
+
+        .btn-github {
+            background-color: #24292e;
+            color: #fff;
+        }
+
+        .btn-oauth img {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <div class="container">
+        <main>
+            <div class="auth-wrapper">
+                <div class="auth-card">
+                    <h2>Вхід в акаунт</h2>
+                    <div id="error-message" class="error-message" style="display:none"></div>
+
+                    <input class="form-input" type="email" id="email" placeholder="Email" required/>
+                    <input class="form-input" type="password" id="password" placeholder="Пароль" required/>
+
+                    <div class="show-password-toggle" onclick="togglePassword()">
+                        <span id="pass-text">Показати пароль</span>
+                    </div>
+
+                    <div class="captcha-container">
+                        <div class="g-recaptcha" data-sitekey="6Lca4VYrAAAAABgekqdziPv8Eg58PPc7-SQwFxU3" data-theme="dark"></div>
+                    </div>
+                    <p id="captcha_error" style="color: #ff4d4d; display: none; font-size: 0.9rem;">
+                        Будь ласка, пройдіть перевірку "Я не робот".
+                    </p>
+
+                    <button class="btn-submit" onclick="submitLogin()">Увійти</button>
+
+                    <div class="auth-footer">
+                        <p>Або увійди через:</p>
+                        <div class="oauth-buttons">
+                            <a href="/oauth2/authorization/google" class="btn-oauth btn-google">
+                                <img src="/img/google-icon.svg" alt="Google"> Google
+                            </a>
+                            <a href="/oauth2/authorization/github" class="btn-oauth btn-github">
+                                <img src="/img/github-icon.svg" alt="GitHub"> GitHub
+                            </a>
+                        </div>
+                        <p>Ще немає акаунту?</p>
+                        <button class="btn-secondary" onclick="window.location.href='/register'">Створити акаунт</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<script th:src="@{/js/header.js}"></script>
+<script>
+    // Зберігаємо токен після OAuth2
+    const urlParams = new URLSearchParams(window.location.search);
+    const oauthToken = urlParams.get('token');
+    if (oauthToken) {
+        localStorage.setItem('token', oauthToken);
+        window.history.replaceState({}, document.title, '/');
+        window.location.href = '/';
+    }
+
+    function togglePassword() {
+        const input = document.getElementById("password");
+        const text = document.getElementById("pass-text");
+        if (input.type === "password") {
+            input.type = "text";
+            text.innerText = "Сховати пароль";
+        } else {
+            input.type = "password";
+            text.innerText = "Показати пароль";
+        }
+    }
+
+    async function submitLogin() {
+        const captcha = grecaptcha.getResponse();
+        const captchaError = document.getElementById('captcha_error');
+        if (!captcha) {
+            captchaError.style.display = 'block';
+            return;
+        }
+        captchaError.style.display = 'none';
+
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const errorDiv = document.getElementById('error-message');
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            if (!res.ok) {
+                const msg = await res.text();
+                errorDiv.style.display = 'block';
+                errorDiv.innerText = '• ' + msg;
+                return;
+            }
+
+            const token = await res.text();
+            localStorage.setItem('token', token);
+            window.location.href = '/';
+
+        } catch (e) {
+            errorDiv.style.display = 'block';
+            errorDiv.innerText = '• Помилка з\'єднання з сервером';
+        }
+    }
+</script>
+</body>
+</html>

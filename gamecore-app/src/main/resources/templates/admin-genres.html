@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Жанри - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main>
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1>Жанри</h1>
+                <button class="btn btn-success" onclick="showCreateForm()">Додати</button>
+            </div>
+
+            <div id="createForm" class="createForm" style="display:none;">
+                <input type="text" id="newGenreName" placeholder="Назва жанру" class="form-control"/>
+                <button onclick="createGenre()" class="btn btn-primary">Зберегти</button>
+                <button onclick="hideCreateForm()" class="btn">Скасувати</button>
+            </div>
+
+            <div class="genres-table-wrapper">
+                <table class="genres-table">
+                    <thead>
+                    <tr>
+                        <th>Назва жанру</th>
+                        <th>Дії</th>
+                    </tr>
+                    </thead>
+                    <tbody id="genresBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+<script>
+    const token = localStorage.getItem('token');
+
+    async function loadGenres() {
+        const res = await fetch('/api/genres', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const genres = await res.json();
+        const tbody = document.getElementById('genresBody');
+        tbody.innerHTML = genres.map(g => `
+            <tr>
+                <td><span class="genre-badge">${g.genreName}</span></td>
+                <td>
+                    <div class="genre-actions">
+                        <button onclick="deleteGenre(${g.genreId}, '${g.genreName}')"
+                                class="btn btn-danger btn-sm">Видалити</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function showCreateForm() {
+        document.getElementById('createForm').style.display = 'flex';
+    }
+
+    function hideCreateForm() {
+        document.getElementById('createForm').style.display = 'none';
+        document.getElementById('newGenreName').value = '';
+    }
+
+    async function createGenre() {
+        const name = document.getElementById('newGenreName').value.trim();
+        if (!name) return alert('Введіть назву жанру');
+
+        const res = await fetch('/api/genres', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({ genreName: name })
+        });
+
+        if (res.ok) {
+            hideCreateForm();
+            loadGenres();
+        } else {
+            const data = await res.json();
+            alert(data.error || 'Помилка створення');
+        }
+    }
+
+    async function deleteGenre(id, name) {
+        if (!confirm(`Видалити жанр "${name}"?`)) return;
+
+        const res = await fetch(`/api/genres/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (res.ok) {
+            loadGenres();
+        } else {
+            alert('Помилка видалення');
+        }
+    }
+
+    loadGenres();
+</script>
+</body>
+</html>

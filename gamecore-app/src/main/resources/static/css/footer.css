@@ -1,0 +1,14 @@
+﻿footer {
+    box-sizing: border-box;
+    width: 100%;
+    background-color: var(--header-footer-color);
+    color: var(--header-footer-text-color);
+    text-align: center;
+    padding: 5px;
+    margin-top: 20px;
+}
+
+footer p {
+    color: var(--header-footer-text-color);
+    opacity: 0.6;
+}

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uk"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <title>Реєстрація</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <style>
+        .auth-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 50vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background-color: var(--cards-bg-color);
+            color: var(--text-color);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .auth-card h2 { margin-bottom: 25px; color: var(--text-color); }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--button-color);
+            box-shadow: 0 0 8px rgba(108, 112, 160, 0.4);
+        }
+
+        .show-password-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: var(--text-color);
+            opacity: 0.8;
+            margin-bottom: 20px;
+            user-select: none;
+            justify-content: flex-start;
+        }
+
+        .show-password-toggle:hover { opacity: 1; color: var(--button-color); }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 10px;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-submit:active { transform: scale(0.98); }
+
+        .auth-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(128, 128, 128, 0.3);
+        }
+
+        .auth-footer p { margin-bottom: 10px; font-size: 0.95rem; }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 2px solid var(--button-color);
+            color: var(--button-color);
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-secondary:hover { background-color: var(--button-color); color: white; }
+
+        .captcha-container {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .error-message {
+            color: #ff4d4d;
+            background-color: rgba(255, 77, 77, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .local-error {
+            color: #ff4d4d;
+            display: none;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <div class="container">
+        <main>
+            <div class="auth-wrapper">
+                <div class="auth-card">
+                    <h2>Реєстрація</h2>
+
+                    <div id="error-message" class="error-message" style="display:none"></div>
+
+                    <input class="form-input" type="text" id="username" placeholder="Нік" required/>
+                    <input class="form-input" type="email" id="email" placeholder="Email" required/>
+                    <input class="form-input" type="password" id="password" placeholder="Пароль" required minlength="8"/>
+                    <input class="form-input" type="password" id="passwordR" placeholder="Підтвердити пароль" required minlength="8"/>
+
+                    <div class="show-password-toggle" onclick="togglePassword()">
+                        <span id="pass-text">Показати пароль</span>
+                    </div>
+
+                    <div class="captcha-container">
+                        <div class="g-recaptcha" data-sitekey="6Lca4VYrAAAAABgekqdziPv8Eg58PPc7-SQwFxU3" data-theme="dark"></div>
+                    </div>
+
+                    <p id="captcha_error" class="local-error">Пройдіть капчу.</p>
+                    <p id="password_error" class="local-error">Паролі не співпадають.</p>
+
+                    <button class="btn-submit" onclick="submitRegister()">Реєстрація</button>
+
+                    <div class="auth-footer">
+                        <p>Вже маєте акаунт?</p>
+                        <button class="btn-secondary" onclick="window.location.href='/login'">Увійти</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script th:src="@{/js/header.js}"></script>
+    <script>
+        function togglePassword() {
+            const pass1 = document.getElementById("password");
+            const pass2 = document.getElementById("passwordR");
+            const text = document.getElementById("pass-text");
+            if (pass1.type === "password") {
+                pass1.type = "text";
+                pass2.type = "text";
+                text.innerText = "Сховати пароль";
+            } else {
+                pass1.type = "password";
+                pass2.type = "password";
+                text.innerText = "Показати пароль";
+            }
+        }
+
+        async function submitRegister() {
+            const captcha = grecaptcha.getResponse();
+            const pass1 = document.getElementById('password').value;
+            const pass2 = document.getElementById('passwordR').value;
+            const errorDiv = document.getElementById('error-message');
+            let isValid = true;
+
+            if (!captcha) {
+                document.getElementById('captcha_error').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('captcha_error').style.display = 'none';
+            }
+
+            if (pass1 !== pass2) {
+                document.getElementById('password_error').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('password_error').style.display = 'none';
+            }
+
+            if (!isValid) return;
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        email: document.getElementById('email').value,
+                        password: pass1
+                    })
+                });
+
+                if (!res.ok) {
+                    const msg = await res.text();
+                    errorDiv.style.display = 'block';
+                    errorDiv.innerText = '• ' + msg;
+                    return;
+                }
+
+                const loginRes = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('email').value,
+                        password: pass1
+                    })
+                });
+
+                const token = await loginRes.text();
+                localStorage.setItem('token', token);
+                window.location.href = '/';
+
+            } catch (e) {
+                errorDiv.style.display = 'block';
+                errorDiv.innerText = '• Помилка з\'єднання з сервером';
+            }
+        }
+    </script>
+
+</div>
+</body>
+</html>

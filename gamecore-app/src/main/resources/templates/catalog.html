@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ігри - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/games.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="container">
+        <section id="filters">
+            <form th:action="@{/games}" method="get" class="filter-form">
+                <div class="filter-group">
+                    <label>Пошук:</label>
+                    <input type="text" name="search" th:value="${searchString}" placeholder="Назва гри..." />
+                </div>
+
+                <div class="filter-group">
+                    <label>Жанр:</label>
+                    <select name="genreId">
+                        <option value="">Всі жанри</option>
+                        <option th:each="genre : ${genres}"
+                                th:value="${genre.genreId}"
+                                th:text="${genre.genreName}"
+                                th:selected="${genre.genreId == selectedGenreId}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-group price-range">
+                    <label>Ціна (грн):</label>
+                    <input type="number" name="minPrice" th:value="${minPrice}" placeholder="Від" step="10" />
+                    <span>-</span>
+                    <input type="number" name="maxPrice" th:value="${maxPrice}" placeholder="До" step="10" />
+                </div>
+
+                <div class="filter-group">
+                    <label>Сортування:</label>
+                    <select name="sortOrder">
+                        <option value="name_asc" th:selected="${sortOrder == 'name_asc' || sortOrder == null}">За назвою (А-Я)</option>
+                        <option value="name_desc" th:selected="${sortOrder == 'name_desc'}">За назвою (Я-А)</option>
+                        <option value="price_asc" th:selected="${sortOrder == 'price_asc'}">Дешевші спочатку</option>
+                        <option value="price_desc" th:selected="${sortOrder == 'price_desc'}">Дорожчі спочатку</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="filter-button">Застосувати</button>
+                <a th:href="@{/games}" class="reset-button">Скинути</a>
+            </form>
+        </section>
+
+        <section id="catalog">
+            <h1>Каталог ігор</h1>
+            <div class="game-list">
+
+                <p th:if="${#lists.isEmpty(games)}" class="no-results">
+                    Ігор за вашим запитом не знайдено.
+                </p>
+
+                <div th:each="game : ${games}" class="game-card">
+                    <a th:href="@{/games/{id}(id=${game.gameId})}">
+                        <img th:src="${game.gameImage} ?: '/img/no-image.png'" th:alt="${game.gameName}">
+                        <h3 class="gamename" th:text="${game.gameName}">Назва гри</h3>
+                    </a>
+
+                    <p class="genre-tag" th:text="${game.genre != null ? game.genre.genreName : 'Без жанру'}"></p>
+
+                    <p class="price">
+                        Ціна: <span th:text="${#numbers.formatDecimal(game.price, 1, 2)}"></span> грн.
+                    </p>
+
+                    <div class="button-row">
+                        <form th:action="@{/payment}" method="get">
+                            <input type="hidden" name="purchaseType" value="single" />
+                            <input type="hidden" name="gameId" th:value="${game.gameId}" />
+                            <button type="submit" class="buy-button">Купити</button>
+                        </form>
+
+                        <button class="add-button"
+                                th:attr="data-id=${game.gameId},
+                                         data-name=${game.gameName},
+                                         data-price=${game.price},
+                                         data-image=${game.gameImage}">+</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<div id="popup-message" class="popup-message"></div>
+
+<script th:src="@{/js/header.js}"></script>
+<script th:inline="javascript">
+
+    function showPopupMessage(message, isError = false) {
+        const popup = document.getElementById("popup-message");
+        popup.textContent = message;
+        popup.className = "popup-message";
+        if (isError) popup.classList.add("error");
+
+        popup.style.display = "block";
+        setTimeout(() => {
+            popup.style.opacity = "1";
+            popup.style.transform = "translateY(0)";
+        }, 10);
+
+        setTimeout(() => {
+            popup.style.opacity = "0";
+            popup.style.transform = "translateY(-20px)";
+        }, 2500);
+
+        setTimeout(() => {
+            popup.style.display = "none";
+        }, 3000);
+    }
+
+    function updateCartBadge(count) {
+        const badge = document.getElementById("cartBadge");
+        if (badge) {
+            badge.innerText = count;
+            badge.style.display = count > 0 ? "block" : "none";
+            badge.style.transform = "scale(1.2)";
+            setTimeout(() => badge.style.transform = "scale(1)", 200);
+        }
+    }
+
+    document.querySelectorAll(".add-button").forEach(button => {
+        button.addEventListener('click', async () => {
+            const gameId = parseInt(button.getAttribute("data-id"));
+            const gameName = button.getAttribute("data-name");
+            const price = parseFloat(button.getAttribute("data-price"));
+            const image = button.getAttribute("data-image");
+
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            if (cart.find(item => item.gameId === gameId)) {
+                showPopupMessage("Гра вже в корзині", true);
+                return;
+            }
+
+            cart.push({ gameId, gameName, price, image });
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            updateCartBadge(cart.length);
+            showPopupMessage("Гру додано до корзини!");
+        });
+    });
+</script>
+</body>
+</html>

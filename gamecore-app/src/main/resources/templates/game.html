@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${game.gameName}">Гра</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/game.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main>
+        <div class="topPart">
+            <div class="grid">
+                <img th:src="${game.gameImage} ?: '/img/placeholder.png'"
+                     th:alt="${game.gameName}">
+            </div>
+            <div class="rightParts">
+                <h2 th:text="${game.gameName}"></h2>
+
+                <p class="genre-badge" th:if="${game.genre != null}">
+                    Жанр: <strong th:text="${game.genre.genreName}"></strong>
+                </p>
+
+                <h3>Ціна: <span th:text="${#numbers.formatDecimal(game.price, 1, 2)}"></span> грн</h3>
+
+                <form th:action="@{/payment}" method="get">
+                    <input type="hidden" name="purchaseType" value="single"/>
+                    <input type="hidden" name="gameId" th:value="${game.gameId}"/>
+                    <button type="submit" class="buy-button">Купити</button>
+                </form>
+            </div>
+        </div>
+        <hr>
+        <div class="description-section">
+            <h3>Опис гри</h3>
+            <p th:text="${game.description}"></p>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+</body>
+</html>

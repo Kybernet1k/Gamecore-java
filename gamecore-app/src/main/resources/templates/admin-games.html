@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Ігри - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal {
+            background: var(--cards-bg-color);
+            color: var(--text-color);
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 520px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .modal h2 {
+            margin: 0 0 20px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid var(--button-color);
+            padding-bottom: 10px;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 18px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+            opacity: 0.6;
+            margin-top: 0;
+        }
+        .modal-close:hover { opacity: 1; }
+
+        .modal-form .form-group {
+            margin-bottom: 15px;
+        }
+        .modal-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .modal-form input,
+        .modal-form select,
+        .modal-form textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--table-border-color);
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+        .modal-form textarea { resize: vertical; }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .delete-modal-body {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .delete-modal-body img {
+            width: 160px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .delete-modal-body h3 {
+            margin: 0 0 8px;
+            font-size: 1.4rem;
+        }
+        .delete-warning {
+            font-size: 0.9rem;
+            opacity: 0.75;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+        .delete-warning span { color: var(--danger-color); font-weight: 600; }
+
+        .filter-bar { margin-top: 0; }
+
+        .img-preview-box {
+            width: 100%;
+            height: 140px;
+            border: 2px dashed var(--table-border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-top: 8px;
+            background: rgba(0,0,0,0.05);
+        }
+        .img-preview-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main>
+        <div class="admin-container">
+
+            <div class="admin-header">
+                <h1>Список ігор</h1>
+                <button class="btn" onclick="openCreateModal()">+ Додати гру</button>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <input type="text" id="filterSearch" placeholder="Пошук за назвою..." class="filter-input"/>
+                </div>
+                <div class="filter-group">
+                    <select id="filterGenre" class="filter-input">
+                        <option value="">-- Всі жанри --</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select id="filterSort" class="filter-input">
+                        <option value="name_asc">Назва A→Я</option>
+                        <option value="name_desc">Назва Я→A</option>
+                        <option value="price_asc">Ціна ↑</option>
+                        <option value="price_desc">Ціна ↓</option>
+                    </select>
+                </div>
+                <button class="btn filter-btn" onclick="loadGames()">Знайти</button>
+                <a class="reset-link" onclick="resetFilters()" style="cursor:pointer;">Скинути</a>
+            </div>
+
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Фото</th>
+                        <th>Назва</th>
+                        <th>Жанр</th>
+                        <th>Ціна</th>
+                        <th>Дії</th>
+                    </tr>
+                    </thead>
+                    <tbody id="gamesBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<div class="modal-overlay" id="createModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('createModal')">✕</button>
+        <h2>Додати гру</h2>
+        <div class="modal-form">
+            <div class="form-group">
+                <label>Назва гри</label>
+                <input type="text" id="c-name" placeholder="Наприклад: Cyberpunk 2077"/>
+            </div>
+            <div class="form-group">
+                <label>Жанр</label>
+                <select id="c-genre"></select>
+            </div>
+            <div class="form-group">
+                <label>Ціна (грн)</label>
+                <input type="number" id="c-price" min="0" placeholder="999"/>
+            </div>
+            <div class="form-group">
+                <label>Картинка (URL)</label>
+                <input type="text" id="c-image" placeholder="https://..." oninput="previewImg('c-image','c-preview')"/>
+                <div class="img-preview-box">
+                    <img id="c-preview" src="/img/no-image.png" alt="preview"/>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Опис</label>
+                <textarea id="c-desc" rows="3" placeholder="Короткий опис гри..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" style="opacity:0.6; background:transparent; color:var(--text-color);"
+                        onclick="closeModal('createModal')">Скасувати</button>
+                <button class="btn" onclick="createGame()">Зберегти</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+        <h2>Редагувати гру</h2>
+        <div class="modal-form">
+            <input type="hidden" id="e-id"/>
+            <div class="form-group">
+                <label>Назва гри</label>
+                <input type="text" id="e-name"/>
+            </div>
+            <div class="form-group">
+                <label>Жанр</label>
+                <select id="e-genre"></select>
+            </div>
+            <div class="form-group">
+                <label>Ціна (грн)</label>
+                <input type="number" id="e-price" min="0"/>
+            </div>
+            <div class="form-group">
+                <label>Картинка (URL)</label>
+                <input type="text" id="e-image" oninput="previewImg('e-image','e-preview')"/>
+                <div class="img-preview-box">
+                    <img id="e-preview" src="/img/no-image.png" alt="preview"/>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Опис</label>
+                <textarea id="e-desc" rows="3"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" style="opacity:0.6; background:transparent; color:var(--text-color);"
+                        onclick="closeModal('editModal')">Скасувати</button>
+                <button class="btn" onclick="updateGame()">Зберегти зміни</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== МОДАЛКА: ВИДАЛЕННЯ ===== -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal" style="max-width: 420px;">
+        <button class="modal-close" onclick="closeModal('deleteModal')">✕</button>
+        <h2 style="color: var(--danger-color);">Видалити гру?</h2>
+        <div class="delete-modal-body">
+            <img id="d-image" src="/img/no-image.png" alt=""/>
+            <h3 id="d-name"></h3>
+            <p class="delete-warning">
+                Це видалить <span>всі ключі</span>, прив'язані до гри.
+                Дія незворотна.
+            </p>
+        </div>
+        <input type="hidden" id="d-id"/>
+        <div class="modal-actions" style="justify-content: center;">
+            <button class="btn" style="opacity:0.6; background:transparent; color:var(--text-color);"
+                    onclick="closeModal('deleteModal')">Скасувати</button>
+            <button class="btn btn-danger" onclick="deleteGame()">Так, видалити</button>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+<script>
+    const token = localStorage.getItem('token');
+    const headers = () => ({ 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' });
+
+    async function loadGenreOptions() {
+        const res = await fetch('/api/genres', { headers: { 'Authorization': 'Bearer ' + token } });
+        const genres = await res.json();
+
+        const filterSelect = document.getElementById('filterGenre');
+        genres.forEach(g => {
+            const opt = new Option(g.genreName, g.genreId);
+            filterSelect.appendChild(opt);
+        });
+
+        ['c-genre', 'e-genre'].forEach(id => {
+            const sel = document.getElementById(id);
+            sel.innerHTML = '';
+            genres.forEach(g => sel.appendChild(new Option(g.genreName, g.genreId)));
+        });
+    }
+
+    async function loadGames() {
+        const search   = document.getElementById('filterSearch').value;
+        const genreId  = document.getElementById('filterGenre').value;
+        const sortOrder = document.getElementById('filterSort').value;
+
+        const params = new URLSearchParams();
+        if (search)   params.set('search', search);
+        if (genreId)  params.set('genreId', genreId);
+        params.set('sortOrder', sortOrder);
+
+        const res = await fetch('/api/games?' + params, { headers: { 'Authorization': 'Bearer ' + token } });
+        const games = await res.json();
+
+        const tbody = document.getElementById('gamesBody');
+        tbody.innerHTML = games.map(g => `
+            <tr>
+                <td>
+                    <img class="admin-thumb"
+                         src="${g.gameImage || '/img/no-image.png'}"
+                         onerror="this.src='/img/no-image.png'"
+                         alt="${g.gameName}"/>
+                </td>
+                <td style="font-weight:600;">${g.gameName}</td>
+                <td><span class="badge badge-info">${g.genre?.genreName ?? '—'}</span></td>
+                <td>${Math.round(g.price)} грн</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn-edit" onclick="openEditModal(${g.gameId})">Ред.</button>
+                        <button class="btn-danger" onclick="openDeleteModal(${g.gameId}, '${escHtml(g.gameName)}', '${g.gameImage || ''}')">Видалити</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function resetFilters() {
+        document.getElementById('filterSearch').value = '';
+        document.getElementById('filterGenre').value  = '';
+        document.getElementById('filterSort').value   = 'name_asc';
+        loadGames();
+    }
+
+    function openModal(id)  { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function previewImg(inputId, previewId) {
+        const url = document.getElementById(inputId).value;
+        const img = document.getElementById(previewId);
+        img.src = url || '/img/no-image.png';
+        img.onerror = () => img.src = '/img/no-image.png';
+    }
+
+    function escHtml(str) {
+        return str.replace(/'/g, "\\'");
+    }
+
+    function openCreateModal() {
+        document.getElementById('c-name').value  = '';
+        document.getElementById('c-price').value = '';
+        document.getElementById('c-image').value = '';
+        document.getElementById('c-desc').value  = '';
+        document.getElementById('c-preview').src = '/img/no-image.png';
+        openModal('createModal');
+    }
+
+    async function createGame() {
+        const genreId = parseInt(document.getElementById('c-genre').value);
+        if (!genreId) return alert('Оберіть жанр');
+
+        const body = {
+            gameName:    document.getElementById('c-name').value.trim(),
+            price:       parseFloat(document.getElementById('c-price').value),
+            gameImage:   document.getElementById('c-image').value.trim(),
+            description: document.getElementById('c-desc').value.trim(),
+            genreId:     genreId  // ← плоске поле
+        };
+
+        const res = await fetch('/api/games', { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+        if (res.ok) { closeModal('createModal'); loadGames(); }
+        else        { const d = await res.json(); alert(d.error || 'Помилка створення'); }
+    }
+
+
+    async function openEditModal(id) {
+        const res   = await fetch(`/api/games/${id}`, { headers: { 'Authorization': 'Bearer ' + token } });
+        const game  = await res.json();
+
+        document.getElementById('e-id').value    = game.gameId;
+        document.getElementById('e-name').value  = game.gameName;
+        document.getElementById('e-price').value = game.price;
+        document.getElementById('e-image').value = game.gameImage || '';
+        document.getElementById('e-desc').value  = game.description || '';
+        document.getElementById('e-preview').src = game.gameImage || '/img/no-image.png';
+        document.getElementById('e-genre').value = game.genre?.genreId;
+
+        openModal('editModal');
+    }
+
+    async function updateGame() {
+        const id      = parseInt(document.getElementById('e-id').value);
+        const genreId = parseInt(document.getElementById('e-genre').value);
+        if (!genreId) return alert('Оберіть жанр');
+
+        const body = {
+            gameName:    document.getElementById('e-name').value.trim(),
+            price:       parseFloat(document.getElementById('e-price').value),
+            gameImage:   document.getElementById('e-image').value.trim(),
+            description: document.getElementById('e-desc').value.trim(),
+            genreId:     genreId  // ← плоске поле
+        };
+
+        const res = await fetch(`/api/games/${id}`, { method: 'PUT', headers: headers(), body: JSON.stringify(body) });
+        if (res.ok) { closeModal('editModal'); loadGames(); }
+        else        { const d = await res.json(); alert(d.error || 'Помилка оновлення'); }
+    }
+
+    function openDeleteModal(id, name, image) {
+        document.getElementById('d-id').value  = id;
+        document.getElementById('d-name').textContent = name;
+        document.getElementById('d-image').src = image || '/img/no-image.png';
+        openModal('deleteModal');
+    }
+
+    async function deleteGame() {
+        const id  = document.getElementById('d-id').value;
+        const res = await fetch(`/api/games/${id}`, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
+        if (res.ok) { closeModal('deleteModal'); loadGames(); }
+        else        { alert('Помилка видалення'); }
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', e => {
+            if (e.target === overlay) overlay.classList.remove('open');
+        });
+    });
+
+    loadGenreOptions();
+    loadGames();
+</script>
+</body>
+</html>

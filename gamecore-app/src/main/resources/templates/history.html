@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Історія покупок - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main>
+        <div style="max-width: 900px; margin: 40px auto; padding: 20px;">
+            <h2 style="text-align: center; font-size: 28px; margin-bottom: 30px; border-bottom: 2px solid #ccc; padding-bottom: 10px;">
+                Історія ваших покупок
+            </h2>
+
+            <div id="emptyState" style="display:none; text-align: center; margin-top: 40px;">
+                <p style="color: #777; font-size: 18px;">У вас ще немає покупок.</p>
+                <a href="/games" style="display:inline-block; margin-top:10px; padding:10px 20px; background:#007bff; color:white; text-decoration:none; border-radius:5px;">
+                    Перейти до магазину
+                </a>
+            </div>
+
+            <div id="historyContent" style="display:none;">
+                <table style="width: 100%; border-collapse: collapse; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <thead>
+                    <tr style="text-align: left; background-color: #f8f9fa;">
+                        <th style="padding: 12px; border-bottom: 2px solid #ccc;">ID</th>
+                        <th style="padding: 12px; border-bottom: 2px solid #ccc;">Назва гри</th>
+                        <th style="padding: 12px; border-bottom: 2px solid #ccc;">Ключ</th>
+                        <th style="padding: 12px; border-bottom: 2px solid #ccc;">Ціна</th>
+                        <th style="padding: 12px; border-bottom: 2px solid #ccc;">Дата</th>
+                    </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+                <div style="text-align: right; margin-top: 20px; font-size: 1.2em;">
+                    <strong>Всього витрачено: </strong><span id="totalSpent"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+<script>
+    async function loadHistory() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login';
+            return;
+        }
+
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const userId = payload.id;
+
+        try {
+            const res = await fetch(`/api/purchases/history/${userId}`, {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+
+            const purchases = await res.json();
+
+            if (!purchases || purchases.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('historyContent').style.display = 'block';
+
+            let total = 0;
+            const tbody = document.getElementById('historyBody');
+
+            tbody.innerHTML = purchases.map(p => {
+                total += p.purchasePrice;
+                const date = new Date(p.purchaseDate).toLocaleString('uk-UA');
+                return `
+                    <tr style="border-bottom: 1px solid #e0e0e0;">
+                        <td style="padding: 10px;">${p.purchaseId}</td>
+                        <td style="padding: 10px;">${p.game ? p.game.gameName : 'Гра видалена'}</td>
+                        <td style="padding: 10px; color: #0077cc; font-weight: bold; font-family: monospace;">${p.gameKey}</td>
+                        <td style="padding: 10px; font-weight: bold; color: #28a745;">${p.purchasePrice.toFixed(2)} грн</td>
+                        <td style="padding: 10px;">${date}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('totalSpent').textContent = total.toFixed(2) + ' грн';
+
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    loadHistory();
+</script>
+</body>
+</html>

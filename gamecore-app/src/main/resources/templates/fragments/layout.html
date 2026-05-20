@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<header th:fragment="header">
+    <h1 style="margin-bottom: 0">
+        <a href="/">Game<span style="color:blueviolet">Core</span></a>
+    </h1>
+    <h6 style="opacity: 0.4; color:gray; font-style: italic; font-weight: normal; margin-top: 0">
+        The best game shop
+    </h6>
+    <nav>
+        <div class="buttons">
+            <div class="dropdown_menu">
+                <div class="menu_button">
+                    <span class="line top_line"></span>
+                    <span class="line midlle_line"></span>
+                    <span class="line bottom_line"></span>
+                </div>
+                <ul id="menu" class="menu_items disp">
+                    <li><a class="nav-item block" href="/login">Увійти</a></li>
+                    <li><a class="nav-item block" href="/support">Підтримка</a></li>
+                    <li><a class="nav-item block" href="/history">Історія покупок</a></li>
+                    <li sec:authorize="hasAnyRole('Admin', 'Manager')">
+                        <a class="nav-item block" href="/admin/genres">Жанри</a>
+                    </li>
+                    <li sec:authorize="hasAnyRole('Admin', 'Manager')">
+                        <a class="nav-item block" href="/admin/games">Ігри</a>
+                    </li>
+                    <li sec:authorize="hasRole('Admin')">
+                        <a class="nav-item block" href="/admin/keys">Ключі</a>
+                    </li>
+                    <li><button class="nav-item block" onclick="LogOut()"
+                                style="background:none;border:none;cursor:pointer;font-size:18px;color:#fff">
+                        Вийти
+                    </button></li>
+
+                </ul>
+            </div>
+            <a id="profileLink">
+                <img class="avatar" src="/img/default.png" alt="avatar" id="userAvatar">
+            </a>
+            <div class="buttonsRight">
+                <input type="search" placeholder="Пошук" id="gameSearch">
+                <div class="searchResultsContainer" id="searchResultsContainer">
+                    <ul id="searchResults" class="search-results"></ul>
+                </div>
+                <a href="/cart" class="cart-container">
+                    <img class="cart" src="/img/cart.svg" alt="cart">
+                    <span id="cartBadge" class="cart-badge" style="display:none">0</span>
+                </a>
+                <div id="theme-toggle"></div>
+            </div>
+        </div>
+        <ul class="navigation">
+            <li><a href="/games">Каталог</a></li>
+            <li><a href="/about">Про нас</a></li>
+            <li><a href="/contacts">Контакти</a></li>
+        </ul>
+    </nav>
+</header>
+
+<footer th:fragment="footer">
+    <p>&copy; 2026 - GameCore. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Оплата - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <style>
+        .payment-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            padding: 20px;
+        }
+
+        .payment-container {
+            background-color: var(--cards-bg-color);
+            color: var(--text-color);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .card-visual {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 200px;
+            border-radius: 15px;
+            padding: 25px;
+            color: white;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-chip {
+            width: 50px;
+            height: 35px;
+            background: linear-gradient(135deg, #ffd700, #b8860b);
+            border-radius: 5px;
+        }
+
+        .card-number-display {
+            font-size: 24px;
+            letter-spacing: 2px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+
+        .card-info-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--table-border-color);
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 16px;
+            box-sizing: border-box;
+            font-family: monospace;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--button-color);
+            box-shadow: 0 0 5px rgba(100, 100, 255, 0.5);
+        }
+
+        button.pay-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.1s;
+        }
+
+        button.pay-btn:active {
+            transform: scale(0.98);
+        }
+        .loader-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+        }
+
+        .spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid var(--button-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <div class="loader-overlay" id="loader">
+        <div class="spinner"></div>
+        <h3>Обробка транзакції...</h3>
+    </div>
+
+    <main>
+        <div class="payment-wrapper">
+            <div class="payment-container">
+                <h2 style="text-align: center; margin-bottom: 20px;">Безпечна оплата</h2>
+
+                <div class="card-visual">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div class="card-chip"></div>
+                        <div style="font-weight: bold; font-family: sans-serif;">VISA</div>
+                    </div>
+                    <div class="card-number-display" id="displayNum">#### #### #### ####</div>
+                    <div class="card-info-display">
+                        <div id="displayHolder">CARD HOLDER</div>
+                        <div id="displayDate">MM/YY</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <input type="text" id="inputNum" placeholder="Номер картки" required maxlength="19" oninput="formatCardNumber(this)">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="inputHolder" placeholder="Ім'я власника" required oninput="formatCardHolder(this)" style="text-transform: uppercase;">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <input type="text" id="inputDate" placeholder="MM/YY" required maxlength="5" oninput="formatExpiryDate(this)">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <input type="password" id="inputCvv" placeholder="CVV" required maxlength="3" oninput="formatCVV(this)">
+                    </div>
+                </div>
+
+                <button class="pay-btn" onclick="processPayment()">Сплатити</button>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+<script>
+    function formatCardNumber(input) {
+        let value = input.value.replace(/\D/g, "");
+        let formatted = value.replace(/(\d{4})(?=\d)/g, "$1 ");
+        if (formatted.length > 19) formatted = formatted.substring(0, 19);
+        input.value = formatted;
+        document.getElementById('displayNum').innerText = formatted || '#### #### #### ####';
+    }
+    function updateCartBadge(count) {
+        const badge = document.getElementById("cartBadge");
+        if (badge) {
+            badge.innerText = count;
+            badge.style.display = count > 0 ? "block" : "none";
+        }
+    }
+
+    function formatCardHolder(input) {
+        let value = input.value.replace(/[^A-Za-z ]/g, "").toUpperCase();
+        input.value = value;
+        document.getElementById('displayHolder').innerText = value || 'CARD HOLDER';
+    }
+
+    function formatExpiryDate(input) {
+        let value = input.value.replace(/\D/g, "");
+        if (value.length > 4) value = value.substring(0, 4);
+        let formatted = value.length >= 2 ? value.substring(0, 2) + '/' + value.substring(2) : value;
+        input.value = formatted;
+        document.getElementById('displayDate').innerText = formatted || 'MM/YY';
+    }
+
+    function formatCVV(input) {
+        input.value = input.value.replace(/\D/g, "");
+    }
+
+    async function processPayment() {
+        document.getElementById('loader').style.display = 'flex';
+        await new Promise(r => setTimeout(r, 1500));
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login';
+            return;
+        }
+
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const userId = payload.id;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const purchaseType = urlParams.get('purchaseType');
+        const gameId = urlParams.get('gameId');
+
+        try {
+            let res;
+            if (purchaseType === 'single') {
+                res = await fetch(`/api/purchases/buy/single?userId=${userId}&gameId=${gameId}`, {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+            } else {
+                const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                const gameIds = cart.map(item => item.gameId);
+                res = await fetch(`/api/purchases/buy/cart?userId=${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(gameIds)
+                });
+            }
+
+            if (res.ok) {
+                localStorage.setItem('cart', '[]');
+                updateCartBadge(0);
+                window.location.href = '/purchase-success';
+            } else {
+                const data = await res.json();
+                document.getElementById('loader').style.display = 'none';
+                alert(data.error || 'Помилка при покупці');
+            }
+        } catch (e) {
+            alert('Помилка з\'єднання');
+            document.getElementById('loader').style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>

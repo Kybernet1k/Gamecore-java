@@ -1,0 +1,77 @@
+main {
+    padding: 40px;
+    font-family: 'Segoe UI', sans-serif;
+    color: var(--text-color);
+    background-color: var(--bg-color);
+}
+
+.topPart {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    justify-content: center;
+    align-items: flex-start;
+    margin-bottom: 40px;
+}
+
+.grid {
+    max-width: 350px;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+    .grid img {
+        width: 100%;
+        border-radius: 12px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        background: transparent;
+    }
+
+.rightParts {
+    flex: 1;
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+    .rightParts h2 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .rightParts h3 {
+        font-size: 1.4rem;
+    }
+
+.buy-button {
+    padding: 10px 20px;
+    background: #43b8ff;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+    .buy-button:hover {
+        background: #379bd9;
+    }
+
+hr {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin: 40px 0;
+}
+
+.description-section {
+    max-width: 800px;
+    margin: auto;
+    line-height: 1.7;
+    font-size: 1.1rem;
+    padding: 0 20px;
+}

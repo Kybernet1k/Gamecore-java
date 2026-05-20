@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Контакти - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/contact.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <div class="container">
+        <main>
+            <div class="contact-box">
+                <h2>Контакти</h2>
+                <ul>
+                    <li>📧 <a href="mailto:gamecore.support@gmail.com">gamecore.support@gmail.com</a> - <p>Електронна пошта підтримки</p></li>
+                    <li>📞 +(380)-98-000-00-00 - <p>Номер підтримки</p></li>
+                    <li>📞 +(380)-96-111-11-11 - <p>Резервний номер</p></li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+</body>
+</html>

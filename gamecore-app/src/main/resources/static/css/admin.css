@@ -1,0 +1,271 @@
+﻿/* --- Інтеграція з твоїми глобальними змінними --- */
+:root {
+    --table-border-color: #ddd;
+    --table-header-bg: #e0e0e0;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+}
+
+/* Налаштування для темної теми */
+.dark-theme {
+    --table-border-color: #444;
+    --table-header-bg: #2a2a3e;
+    --success-color: #00d26a;
+    --danger-color: #ff4d4d;
+    --warning-color: #f1c40f;
+}
+
+/* --- Головний контейнер (Картка) --- */
+.admin-container {
+    background-color: var(--cards-bg-color);
+    color: var(--text-color);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    /* ЦЕНТРУВАННЯ КОНТЕЙНЕРА */
+    margin: 40px auto; /* Відступ зверху/знизу і авто по боках */
+    width: 90%; /* Щоб не прилипало до країв на мобільних */
+    max-width: 1100px; /* Обмеження ширини, щоб таблиця не була занадто розтягнута */
+}
+
+/* Заголовок і кнопка "Додати" */
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    border-bottom: 2px solid var(--button-color);
+    padding-bottom: 10px;
+}
+
+    .admin-header h1 {
+        margin: 0;
+        font-size: 24px;
+        text-align: left; /* Заголовок зліва виглядає краще */
+    }
+
+/* --- Таблиця --- */
+.admin-table-wrapper {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    /* Стиль заголовків колонок */
+    .admin-table thead th {
+        background-color: var(--table-header-bg);
+        color: var(--text-color);
+        padding: 15px;
+        font-weight: bold;
+        border-bottom: 3px solid var(--button-color);
+        /* ЦЕНТРУВАННЯ ЗАГОЛОВКІВ */
+        text-align: center;
+    }
+
+    /* Стиль клітинок */
+    .admin-table tbody td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--table-border-color);
+        /* ЦЕНТРУВАННЯ ВМІСТУ КЛІТИНОК */
+        text-align: center;
+        vertical-align: middle; /* Вертикально по центру */
+    }
+
+    .admin-table tbody tr:hover {
+        background-color: rgba(0,0,0,0.05); /* Легке затемнення при наведенні */
+    }
+/* Для темної теми трохи інша підсвітка */
+.dark-theme .admin-table tbody tr:hover {
+    background-color: rgba(255,255,255,0.05);
+}
+
+/* Картинки в таблиці */
+.admin-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    display: block;
+    margin: 0 auto; /* Центруємо картинку в клітинці */
+}
+
+/* --- Бейджі (Статуси) --- */
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.badge-active {
+    background-color: rgba(40, 167, 69, 0.15);
+    color: var(--success-color);
+    border: 1px solid var(--success-color);
+}
+
+.badge-sold {
+    background-color: rgba(220, 53, 69, 0.15);
+    color: var(--danger-color);
+    border: 1px solid var(--danger-color);
+}
+
+.badge-info {
+    background-color: rgba(20, 171, 212, 0.15);
+    color: var(--button-color);
+    border: 1px solid var(--button-color);
+}
+
+/* --- Кнопки дій --- */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center; /* Центруємо кнопки дій */
+}
+
+/* Спеціальний стиль для червоної кнопки (Видалити), наслідує глобальний button */
+.btn-danger {
+    background-color: transparent !important; /* Перебиваємо глобальний колір */
+    border: 1px solid var(--danger-color) !important;
+    color: var(--danger-color) !important;
+    padding: 6px 12px;
+    font-size: 14px;
+    margin-top: 0; /* Прибираємо глобальний margin-top */
+}
+
+    .btn-danger:hover {
+        background-color: var(--danger-color) !important;
+        color: white !important;
+    }
+
+/* Стиль для кнопки редагування */
+.btn-edit {
+    padding: 6px 12px;
+    font-size: 14px;
+    margin-top: 0;
+}
+
+/* ===== ЖАНРИ ===== */
+
+/* Центрування таблиці жанрів */
+.genres-table-wrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.genres-table {
+    width: 100%;
+    max-width: 600px; /* компактно для жанрів */
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+    /* Заголовки */
+    .genres-table thead th {
+        background-color: var(--table-header-bg);
+        color: var(--text-color);
+        padding: 14px;
+        text-align: center;
+        font-weight: 600;
+        border-bottom: 3px solid var(--button-color);
+    }
+
+    /* Клітинки */
+    .genres-table tbody td {
+        padding: 14px;
+        text-align: center;
+        border-bottom: 1px solid var(--table-border-color);
+    }
+
+    /* Ховер */
+    .genres-table tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.04);
+    }
+
+.dark-theme .genres-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Бейдж жанру */
+.genre-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--button-color), #6f42c1);
+    color: #fff;
+    letter-spacing: 0.3px;
+}
+
+/* Кнопки дій */
+.genre-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.filter-bar {
+    display: flex;
+    gap: 15px;
+    padding: 15px 20px;
+    margin-top: 20px; /* 🔥 відступ зверху */
+    margin-bottom: 25px;
+    background-color: rgba(0,0,0,0.05);
+    border-radius: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+/* Група полів */
+.filter-group {
+    flex: none; /* ❗ не розтягуємо */
+}
+
+    /* Пошук */
+    .filter-group input[type="text"] {
+        width: 220px; /* 🔥 компактна ширина */
+    }
+
+    /* Select жанрів */
+    .filter-group select {
+        width: 200px; /* 🔥 компактна ширина */
+    }
+
+/* Загальний стиль полів */
+.filter-input {
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--table-border-color);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-size: 14px;
+}
+
+/* Кнопка */
+.filter-btn {
+    height: 38px;
+    padding: 0 20px;
+    margin-top: 0 !important;
+}
+
+/* Скидання */
+.reset-link {
+    margin-left: 10px;
+    align-self: center;
+    font-size: 0.9rem;
+}
+
+.createForm {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}

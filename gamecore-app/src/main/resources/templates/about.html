@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Про нас - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <style>
+        .text {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 20px 30px;
+            font-family: 'Segoe UI', sans-serif;
+            color: var(--text-color);
+            line-height: 1.7;
+        }
+        .text h2 {
+            font-size: 2.4rem;
+            color: var(--accent-color, #00c8ff);
+            margin-bottom: 20px;
+        }
+        .text p {
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: justify;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <div class="container">
+        <main>
+            <div class="text">
+                <h2>Про GameCore</h2>
+                <p>
+                    <strong>GameCore</strong> — це мій особистий проєкт, створений із нуля під час навчання. Я самостійно розробив цю платформу, щоб реалізувати практичні навички веброзробки та зробити щось корисне для геймерської спільноти.
+                    <br/><br/>
+                    Ідея була простою: створити сайт, де можна зручно купувати ключі до ігор, швидко та без зайвих складнощів. Я розробив як фронтенд, так і бекенд, реалізував функціонал кошика, оплати, генерації ключів та взаємодію з базами даних.
+                    <br/><br/>
+                    Хоча це проєкт-одинак, я вклав у нього максимум зусиль, щоб усе виглядало сучасно, працювало стабільно і було зручно кожному користувачу.
+                    <br/><br/>
+                    Дякую, що відвідали GameCore. Сподіваюсь, ви знайдете тут гру, яку давно шукали.
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+</body>
+</html>

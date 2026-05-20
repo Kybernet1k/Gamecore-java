@@ -1,0 +1,75 @@
+.profile-card {
+    max-width: 500px;
+    min-width: 300px;
+    margin: 80px auto;
+    padding: 20px;
+    background-color: var(--cards-bg-color);
+    border: 2px solid #ccc;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+    .profile-card img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 1px solid black;
+        object-fit: cover;
+        margin-bottom: 15px;
+        align-content:center;
+    }
+
+    .profile-card h2 {
+        margin: 10px 0;
+        color: var(--text-color);
+    }
+
+    .profile-card h3 {
+        margin-top: 20px;
+        color: var(--text-color);
+        text-align: left;
+    }
+
+    .profile-card p.description {
+        font-size: 16px;
+        background-color: rgba(0,0,0,0.05);
+        padding: 10px;
+        border-radius: 10px;
+        text-align: left;
+        color: var(--text-color);
+    }
+
+    .profile-card .email {
+        text-align: left;
+         margin: 10px 0;
+        font-size: 16px;
+        color: var(--text-color);
+    }
+
+    .profile-card button {
+        align-items:end;
+        margin-top: 10px;
+        padding: 10px 20px;
+        background-color: var(--button-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 10px;
+        transition: background-color 0.3s ease;
+    }
+
+        .profile-card button:hover {
+            background-color: #6c70a0;
+        }
+
+.profile-avatar {
+    display: flex;
+    justify-content: center;
+}
+
+.edit-button-container {
+    display: flex;
+    justify-content: flex-end;
+}
+

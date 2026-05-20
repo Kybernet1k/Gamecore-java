@@ -1,0 +1,92 @@
+services:
+  postgres:
+    image: 'postgres:15'
+    container_name: gamecore-db
+    environment:
+      - 'POSTGRES_DB=gamecoredb'
+      - 'POSTGRES_PASSWORD=admin228'
+      - 'POSTGRES_USER=admin'
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - gamecore-network
+
+  redis:
+    image: redis:7
+    container_name: gamecore-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - gamecore-network
+
+  prometheus:
+    image: prom/prometheus
+    container_name: gamecore-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - app
+    networks:
+      - gamecore-network
+
+  grafana:
+    image: grafana/grafana
+    container_name: gamecore-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin228
+      - GF_PLUGINS_PREINSTALL=redis-datasource
+    depends_on:
+      - prometheus
+    networks:
+      - gamecore-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: gamecore-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin228
+    networks:
+      - gamecore-network
+
+  app:
+    build: .
+    container_name: gamecore-app
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/gamecoredb?TimeZone=UTC
+      - SPRING_DATASOURCE_USERNAME=admin
+      - SPRING_DATASOURCE_PASSWORD=admin228
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=admin
+      - SPRING_RABBITMQ_PASSWORD=admin228
+      - UPLOAD_PATH=/app/uploads
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+    networks:
+      - gamecore-network
+
+networks:
+  gamecore-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

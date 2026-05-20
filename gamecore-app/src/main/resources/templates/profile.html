@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Профіль - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/userProfile.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="profile-card">
+        <div class="profile-avatar">
+            <img id="profileAvatar" src="/img/default.png" alt="Avatar Preview">
+        </div>
+        <div class="edit-button-container">
+            <button id="edit_button" onclick="window.location.href='/profile/edit'">Змінити</button>
+        </div>
+        <h2 id="profileUsername"></h2>
+        <h3>Опис:</h3>
+        <p class="description" id="profileDescription">Опис відсутній</p>
+        <h3>Електронна пошта:</h3>
+        <span class="email" id="profileEmail"></span>
+        <h3>Дата реєстрації:</h3>
+        <span class="date" id="profileDate"></span>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+<script>
+    async function loadProfile() {
+        const token = localStorage.getItem('token');
+        if (!token) { window.location.href = '/login'; return; }
+
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const userId = payload.id;
+
+        try {
+            const [profileRes, userRes] = await Promise.all([
+                fetch(`/api/profile/${userId}`, { headers: { 'Authorization': 'Bearer ' + token } }),
+                fetch('/api/profile/getuser', { headers: { 'Authorization': 'Bearer ' + token } })
+            ]);
+
+            if (!profileRes.ok) { window.location.href = '/login'; return; }
+
+            const profile = await profileRes.json();
+            const user = await userRes.json();
+
+            document.getElementById('profileAvatar').src = profile.avatarPath || '/img/default.png';
+            document.getElementById('profileUsername').textContent = user.username;
+            document.getElementById('profileEmail').textContent = payload.sub;
+            document.getElementById('profileDescription').textContent = profile.description || 'Опис відсутній';
+
+            if (profile.registrationDate) {
+                const date = new Date(profile.registrationDate);
+                document.getElementById('profileDate').textContent = date.toLocaleDateString('uk-UA');
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    loadProfile();
+</script>
+</body>
+</html>

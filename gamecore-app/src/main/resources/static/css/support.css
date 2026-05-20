@@ -1,0 +1,56 @@
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-button {
+    display: block;
+    background: #3498db;
+    color: white;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+    text-align: center;
+    user-select: none;
+}
+
+#dropdown-toggle {
+    display: none;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    background: white;
+    list-style: none;
+    padding: 0;
+    margin: 5px 0 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 150px;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+#dropdown-toggle:checked + .dropdown-button + .dropdown-menu {
+    display: block;
+}
+
+.dropdown-menu li {
+    padding: 10px;
+}
+
+.dropdown-menu li input[type="radio"]{
+    display: none;
+}
+
+.dropdown-menu li label {
+    color: black;
+    display: block;
+    cursor: pointer;
+}
+
+textarea{
+    resize: none;
+    height: 100px;
+    width: 500px;
+}

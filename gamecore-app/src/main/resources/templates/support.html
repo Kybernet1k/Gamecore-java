@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Підтримка - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/support.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="container">
+        <form id="support_form">
+            <p>Введіть вашу електронну адресу для зв'язку:</p>
+            <input type="email" name="email" placeholder="Електронна адреса" required><br><br>
+
+            <div class="dropdown">
+                <input type="checkbox" id="dropdown-toggle">
+                <label for="dropdown-toggle" class="dropdown-button" id="dropdown-label">Оберіть причину</label>
+
+                <ul class="dropdown-menu">
+                    <li><input type="radio" id="option1" name="reason" value="Ключ не працює"><label for="option1">Ключ не працює</label></li>
+                    <li><input type="radio" id="option2" name="reason" value="Не отримав(-ла) ключ"><label for="option2">Не отримав(-ла) ключ</label></li>
+                    <li><input type="radio" id="option3" name="reason" value="Питання регіональних обмежень"><label for="option3">Питання регіональних обмежень</label></li>
+                    <li><input type="radio" id="option4" name="reason" value="Запит на повернення коштів"><label for="option4">Запит на повернення коштів</label></li>
+                    <li><input type="radio" id="option5" name="reason" value="Загальне питання"><label for="option5">Загальне питання</label></li>
+                    <li><input type="radio" id="option6" name="reason" value="Інша проблема"><label for="option6">Інша проблема</label></li>
+                </ul>
+            </div>
+            <br><br>
+
+            <textarea name="description" id="dynamic-input" placeholder="Опишіть вашу проблему" required oninput="auto_grow(this)"></textarea>
+            <br>
+            <button type="submit">Надіслати</button>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+    <script th:src="@{/js/header.js}"></script>
+</div>
+
+<script>
+    document.querySelectorAll(".dropdown-menu input").forEach(input => {
+        input.addEventListener("change", function () {
+            document.getElementById("dropdown-label").textContent = this.value;
+            document.getElementById("dropdown-toggle").checked = false;
+        });
+    });
+
+    function auto_grow(element) {
+        element.style.height = "90px";
+        element.style.height = (element.scrollHeight) + "px";
+    }
+
+    document.getElementById("support_form").addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const reason = document.querySelector('input[name="reason"]:checked')?.value;
+        if (!reason) {
+            alert("Будь ласка, оберіть причину звернення");
+            return;
+        }
+
+        const formData = new FormData(this);
+        const data = {
+            email: formData.get('email'),
+            description: formData.get('description'),
+            reason: reason
+        };
+
+        try {
+            const res = await fetch('/api/support/submit', {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await res.json();
+            if (res.ok) {
+                alert("Ваш запит було надіслано!");
+                this.reset();
+                document.getElementById("dropdown-label").textContent = "Оберіть причину";
+            } else {
+                alert(result.error || "Сталася помилка...");
+            }
+        } catch (error) {
+            alert("Щось пішло не так...");
+        }
+    });
+</script>
+</body>
+</html>

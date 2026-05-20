@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Головна - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/index.css}"/>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <div class="container">
+        <main>
+            <div class="homepage-intro" style="text-align:center; margin: 40px auto; max-width: 900px;">
+                <h1>Ласкаво просимо до GameCore</h1>
+            </div>
+
+            <div class="news-container">
+                <button id="prevBtn">←</button>
+                <div class="news-wrapper">
+                    <ul class="news">
+                        <li th:each="game : ${games}">
+                            <a th:href="@{/games/{id}(id=${game.gameId})}">
+                                <div class="game-banner"
+                                     th:style="'background-image: url(' + (${game.gameImage} ?: '/img/no-image.png') + ')'">
+                                    <img th:src="${game.gameImage} ?: '/img/no-image.png'"
+                                         th:alt="${game.gameName}"/>
+                                </div>
+                                <h2 class="gameName">
+                                    <span th:text="${game.gameName}"></span>
+                                    <br/><br/>
+                                    <span th:text="${#numbers.formatDecimal(game.price, 1, 0)} + ' грн'"></span>
+                                </h2>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <button id="nextBtn">→</button>
+            </div>
+
+            <div class="game-news-block">
+                <h2>Ігрові новини</h2>
+                <div id="game-news-container">
+                    <p>Завантаження новин...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+<script th:src="@{/js/header.js}"></script>
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    if (token) {
+        localStorage.setItem('token', token);
+        window.history.replaceState({}, document.title, '/');
+    }
+
+    const newsWrapper = document.querySelector(".news-wrapper");
+    const newsList = document.querySelector(".news");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const scrollAmount = newsWrapper.clientWidth;
+    let isScrolling = false;
+
+    function smoothScroll(target) {
+        isScrolling = true;
+        newsWrapper.scrollTo({ left: target, behavior: "smooth" });
+        setTimeout(() => isScrolling = false, 500);
+    }
+
+    nextBtn.addEventListener("click", () => {
+        if (isScrolling) return;
+        const maxScroll = newsList.scrollWidth - newsWrapper.clientWidth;
+        smoothScroll(newsWrapper.scrollLeft >= maxScroll ? 0 : newsWrapper.scrollLeft + scrollAmount);
+    });
+
+    prevBtn.addEventListener("click", () => {
+        if (isScrolling) return;
+        smoothScroll(newsWrapper.scrollLeft <= 0
+            ? newsList.scrollWidth - newsWrapper.clientWidth
+            : newsWrapper.scrollLeft - scrollAmount);
+    });
+
+    async function loadGameNews() {
+        try {
+            const res = await fetch('/api/news');
+            const news = await res.json();
+            const container = document.getElementById('game-news-container');
+            container.innerHTML = news.map(item => `
+                <div class="news-card">
+                    <img src="${item.image}" alt="${item.title}"/>
+                    <h3><a href="${item.url}" target="_blank">${item.title}</a></h3>
+                    <p>Дата релізу: ${item.publishedAt}</p>
+                    <p style="font-weight:bold">Рейтинг: ${item.rating}</p>
+                </div>
+            `).join('');
+        } catch (err) {
+            document.getElementById('game-news-container').innerHTML = '<p>Не вдалося завантажити новини.</p>';
+        }
+    }
+
+    loadGameNews();
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Редагування профілю - GameCore</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/profileRedact.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main>
+        <div id="message-popup" class="popup hidden"></div>
+        <div class="edit-button-container">
+        <p>Змінити аватар:</p>
+        <form id="avatar_form">
+            <input type="file" id="avatar_input" name="avatar" accept="image/*">
+            <button type="submit">Завантажити</button>
+        </form>
+        <img id="preview" src="/img/default.png" alt="Avatar Preview" width="100">
+
+        <br><br>
+        <textarea oninput="auto_grow(this)" id="description_input" placeholder="Опис"></textarea>
+        <button type="button" onclick="updateDescription()">Оновити</button>
+
+        <p>Змінити ім'я:</p>
+        <input id="username_input" type="text" placeholder="Нікнейм" minlength="4">
+        <button type="button" onclick="updateUsername()">Оновити</button>
+
+        <p>Змінити електронну пошту:</p>
+        <input type="email" id="email_input" placeholder="Email">
+        <button type="button" onclick="updateEmail()">Оновити</button>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</div>
+
+<script th:src="@{/js/header.js}"></script>
+<script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/login';
+
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const userId = payload.id;
+
+    async function loadCurrentData() {
+        const res = await fetch(`/api/profile/${userId}`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const profile = await res.json();
+        document.getElementById('preview').src = profile.avatarPath || '/img/default.png';
+        document.getElementById('description_input').value = profile.description || '';
+        document.getElementById('username_input').value = profile.userName || '';
+        document.getElementById('email_input').value = profile.email || '';
+    }
+
+    loadCurrentData();
+
+    function auto_grow(element) {
+        element.style.height = "90px";
+        element.style.height = (element.scrollHeight) + "px";
+    }
+
+    document.getElementById("avatar_input").addEventListener("change", function () {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = e => document.getElementById("preview").src = e.target.result;
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.getElementById('avatar_form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const fileInput = document.getElementById('avatar_input');
+        if (fileInput.files.length === 0) return showMessage("Виберіть зображення", true);
+
+        const formData = new FormData();
+        formData.append('avatar', fileInput.files[0]);
+
+        const res = await fetch(`/api/profile/${userId}/avatar`, {
+            method: 'PATCH',
+            headers: { 'Authorization': 'Bearer ' + token },
+            body: formData
+        });
+        if (res.ok) showMessage("Аватар оновлено!");
+        else showMessage("Помилка завантаження", true);
+    });
+
+    async function updateDescription() {
+        const description = document.getElementById("description_input").value.trim();
+        if (!description) return showMessage("Опис не має бути пустим", true);
+
+        const res = await fetch(`/api/profile/${userId}/description`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ description })
+        });
+        res.ok ? showMessage("Опис змінено успішно") : showMessage("Помилка", true);
+    }
+
+    async function updateUsername() {
+        const userName = document.getElementById("username_input").value.trim();
+        if (!userName) return showMessage("Поле нікнейм не має бути пустим", true);
+
+        const res = await fetch(`/api/profile/${userId}/username`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ userName })
+        });
+        res.ok ? showMessage("Нікнейм успішно змінено") : showMessage("Помилка", true);
+    }
+
+    async function updateEmail() {
+        const email = document.getElementById("email_input").value.trim();
+        if (!email) return showMessage("Поле email не може бути пустим", true);
+
+        const res = await fetch(`/api/profile/${userId}/email`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ email })
+        });
+        res.ok ? showMessage("Email змінено успішно") : showMessage("Помилка", true);
+    }
+
+    function showMessage(text, isError = false) {
+        const popup = document.getElementById("message-popup");
+        popup.textContent = text;
+        popup.className = `popup show ${isError ? 'error' : 'success'}`;
+        setTimeout(() => popup.classList.remove("show"), 3000);
+    }
+</script>
+</body>
+</html>
